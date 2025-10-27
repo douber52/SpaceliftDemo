@@ -1,13 +1,14 @@
-# Spacelift GitOps Hello World Demo
+# GitOps Hello World Demo - Spacelift & Scalr
 
-This is a simple demonstration of using [Spacelift](https://spacelift.io) with GitHub for GitOps-based infrastructure deployment.
+This is a demonstration of using [Spacelift](https://spacelift.io) and [Scalr](https://scalr.io) with GitHub for GitOps-based infrastructure deployment.
 
 ## What This Demo Shows
 
-- Integration between GitHub and Spacelift
+- Integration between GitHub and both Spacelift and Scalr
 - Automatic infrastructure deployment via GitOps
 - Basic Terraform stack management
-- Spacelift stack configuration
+- Platform-specific configurations for both Spacelift and Scalr
+- Module registry setup for both platforms
 
 ## Project Structure
 
@@ -15,14 +16,19 @@ This is a simple demonstration of using [Spacelift](https://spacelift.io) with G
 .
 ├── .github/
 │   └── workflows/
-│       ├── spacelift-deploy.yml    # GitHub Actions workflow (spacectl)
-│       └── spacelift-simple.yml    # GitHub Actions workflow (simple)
+│       ├── spacelift-deploy.yml    # GitHub Actions workflow (Spacelift - spacectl)
+│       ├── spacelift-simple.yml    # GitHub Actions workflow (Spacelift - simple)
+│       └── scalr-deploy.yml        # GitHub Actions workflow (Scalr)
 ├── .spacelift/
 │   └── config.yml                  # Spacelift stack configuration
+├── .scalr/
+│   └── README.md                   # Scalr configuration info
 ├── main.tf                         # Main Terraform configuration
 ├── variables.tf                    # Input variables
 ├── outputs.tf                      # Output values
-└── README.md                       # This file
+├── README.md                       # This file
+├── SCALR_SETUP.md                  # Scalr setup guide
+└── SCALR_MODULE_REGISTRY.md        # Scalr module registry guide
 ```
 
 ## What Gets Deployed
@@ -32,29 +38,34 @@ This demo creates:
 - A null resource with a local provisioner
 - Several outputs showing deployment information
 
-## Setup Instructions
+## Choose Your Platform
+
+This repository supports both Spacelift and Scalr. Choose the one that fits your needs:
+
+| Feature | Spacelift | Scalr |
+|---------|-----------|-------|
+| **Pricing** | Usage-based | Seat-based (free tier) |
+| **Configuration** | Config file (`.spacelift/config.yml`) | UI-based |
+| **Module Registry** | Public + Private | Private only |
+| **Best For** | Teams wanting code-as-config | Teams preferring UI management |
+| **Setup Guide** | See below | [SCALR_SETUP.md](./SCALR_SETUP.md) |
+
+**Quick Start:**
+- **For Spacelift**: Continue reading below
+- **For Scalr**: See [SCALR_SETUP.md](./SCALR_SETUP.md)
+- **For Both**: Follow both guides to compare!
+
+---
+
+## Spacelift Setup Instructions
 
 ### Prerequisites
 
 1. A [Spacelift account](https://spacelift.io) (free trial available)
 2. A GitHub account
-3. This repository pushed to GitHub
+3. This repository pushed to GitHub (already done: https://github.com/douber52/SpaceliftDemo)
 
-### Step 1: Push to GitHub
-
-```bash
-# Initialize git (if not already done)
-git init
-git add .
-git commit -m "Initial commit: Spacelift GitOps demo"
-
-# Create a new repository on GitHub, then:
-git remote add origin https://github.com/YOUR_USERNAME/SpaceliftDemo.git
-git branch -M main
-git push -u origin main
-```
-
-### Step 2: Configure Spacelift
+### Step 1: Configure Spacelift
 
 1. **Log into Spacelift**
    - Go to [app.spacelift.io](https://app.spacelift.io)
@@ -82,7 +93,7 @@ git push -u origin main
    - Configure notifications
    - Set up policies (optional for this demo)
 
-### Step 3: Trigger a Deployment
+### Step 2: Trigger a Deployment
 
 Once the stack is created, Spacelift will automatically:
 1. Detect the configuration in your repository
@@ -193,7 +204,7 @@ The `.spacelift/config.yml` file configures:
 - Environment variables
 - Before/after hooks for additional commands
 
-## Next Steps
+## Next Steps (Spacelift)
 
 To enhance this demo:
 - Add Spacelift policies for compliance
@@ -203,11 +214,57 @@ To enhance this demo:
 - Create multiple stacks for different environments
 - Implement drift detection
 
+---
+
+## Scalr Setup
+
+Want to try Scalr instead of (or in addition to) Spacelift? This repository also supports Scalr!
+
+### Quick Start with Scalr
+
+1. **Create a Scalr account** at [scalr.io](https://scalr.io)
+2. **Follow the detailed guide**: See [SCALR_SETUP.md](./SCALR_SETUP.md)
+3. **Connect GitHub**: Use the GitHub App integration
+4. **Create a workspace**: Point it to this repository
+5. **Enable auto-queue**: Trigger runs on every push
+
+### Key Differences
+
+- **Configuration**: Scalr uses UI-based setup instead of `.scalr/config.yml`
+- **Workflows**: VCS-driven workspaces with auto-queue
+- **Free Tier**: Generous free tier with full features
+- **Module Registry**: Private-only module registry
+
+### Module Registry
+
+To publish modules to Scalr's registry:
+- See [SCALR_MODULE_REGISTRY.md](./SCALR_MODULE_REGISTRY.md)
+- Use the existing `terraform-random-name` module
+- Configure via UI in Modules → Registry
+
+### GitHub Actions for Scalr
+
+This repo includes a Scalr GitHub Actions workflow:
+- `.github/workflows/scalr-deploy.yml`
+- Requires `SCALR_TOKEN` and `SCALR_WORKSPACE_ID` secrets
+- Triggers runs via Scalr API
+
+---
+
 ## Resources
 
+### Spacelift
 - [Spacelift Documentation](https://docs.spacelift.io)
 - [Spacelift GitHub Integration](https://docs.spacelift.io/integrations/source-control/github)
+
+### Scalr
+- [Scalr Documentation](https://docs.scalr.io)
+- [Scalr GitHub Integration](https://docs.scalr.io/docs/github)
+- [Scalr Module Registry](https://docs.scalr.io/docs/private-module-registry)
+
+### General
 - [Terraform Documentation](https://www.terraform.io/docs)
+- [GitOps Principles](https://www.gitops.tech/)
 
 ## Troubleshooting
 
