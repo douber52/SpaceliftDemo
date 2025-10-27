@@ -1,0 +1,32 @@
+version: "1"
+
+# Stack configuration for Spacelift GitOps demo
+stack_defaults:
+  # Automatically plan when changes are detected
+  autodeploy: true
+
+  # Automatically deploy when tracked branch is updated
+  branch: main
+
+  # Project root - defaults to repository root
+  project_root: "."
+
+# Define which files trigger a run
+terraform:
+  version: "1.9.0"
+  workspace: "default"
+
+# You can define environment variables here
+environment:
+  - name: TF_LOG
+    value: INFO
+
+# Hooks that can run at different stages
+hooks:
+  # Before planning
+  before_plan:
+    - terraform fmt -check
+
+  # After applying
+  after_apply:
+    - echo "Deployment completed successfully!"
