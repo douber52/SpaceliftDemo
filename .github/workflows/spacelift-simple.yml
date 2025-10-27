@@ -1,0 +1,41 @@
+name: Spacelift Simple Deploy
+
+# This is a simpler alternative workflow using the Cloud Posse action
+# Use this if you want a straightforward stack deployment
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  spacelift:
+    name: Deploy Stack
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deploy Spacelift Stack
+        uses: cloudposse/github-action-spacelift-stack-deploy@v1
+        with:
+          # Stack name in Spacelift
+          stack-name: spacelift-helloworld-demo
+
+          # Spacelift API credentials (set these as GitHub secrets)
+          spacelift-api-key-id: ${{ secrets.SPACELIFT_API_KEY_ID }}
+          spacelift-api-key-secret: ${{ secrets.SPACELIFT_API_KEY_SECRET }}
+
+          # Wait for the deployment to complete
+          wait: true
+
+          # Automatically deploy after plan
+          auto-deploy: true
+
+      - name: Deployment Summary
+        if: success()
+        run: |
+          echo "✅ Spacelift deployment completed successfully!"
+          echo "Stack: spacelift-helloworld-demo"

@@ -1,0 +1,66 @@
+name: Spacelift Stack Deploy
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      stack_name:
+        description: 'Spacelift stack name to deploy'
+        required: false
+        default: 'spacelift-helloworld-demo'
+
+jobs:
+  deploy:
+    name: Deploy to Spacelift
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Spacectl
+        uses: spacelift-io/setup-spacectl@main
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Trigger Spacelift Stack
+        env:
+          SPACELIFT_API_KEY_ENDPOINT: ${{ secrets.SPACELIFT_API_KEY_ENDPOINT }}
+          SPACELIFT_API_KEY_ID: ${{ secrets.SPACELIFT_API_KEY_ID }}
+          SPACELIFT_API_KEY_SECRET: ${{ secrets.SPACELIFT_API_KEY_SECRET }}
+        run: |
+          STACK_NAME="${{ github.event.inputs.stack_name || 'spacelift-helloworld-demo' }}"
+
+          echo "Triggering stack: $STACK_NAME"
+
+          # Create a tracked run
+          spacectl stack local-preview \
+            --id "$STACK_NAME" \
+            --tail \
+            || echo "Stack preview failed or not configured for local preview"
+
+          # Alternatively, trigger a tracked run on Spacelift
+          RUN_ID=$(spacectl stack run \
+            --id "$STACK_NAME" \
+            --attach=false \
+            --tail=false)
+
+          echo "Spacelift run triggered: $RUN_ID"
+          echo "View run at: https://app.spacelift.io/stack/$STACK_NAME/run/$RUN_ID"
+
+      - name: Comment on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: '🚀 Spacelift deployment triggered! Check your Spacelift dashboard for details.'
+            })

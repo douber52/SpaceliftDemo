@@ -13,12 +13,16 @@ This is a simple demonstration of using [Spacelift](https://spacelift.io) with G
 
 ```
 .
-├── main.tf              # Main Terraform configuration
-├── variables.tf         # Input variables
-├── outputs.tf           # Output values
+├── .github/
+│   └── workflows/
+│       ├── spacelift-deploy.yml    # GitHub Actions workflow (spacectl)
+│       └── spacelift-simple.yml    # GitHub Actions workflow (simple)
 ├── .spacelift/
-│   └── config.yml      # Spacelift stack configuration
-└── README.md           # This file
+│   └── config.yml                  # Spacelift stack configuration
+├── main.tf                         # Main Terraform configuration
+├── variables.tf                    # Input variables
+├── outputs.tf                      # Output values
+└── README.md                       # This file
 ```
 
 ## What Gets Deployed
@@ -99,6 +103,63 @@ You can also manually trigger runs:
    - Shows the plan for review
    - Applies changes (if autodeploy is enabled or after approval)
 
+## GitHub Actions Integration
+
+This demo includes two GitHub Actions workflows for triggering Spacelift deployments:
+
+### Option 1: Simple Workflow (Recommended for beginners)
+
+The `spacelift-simple.yml` workflow uses the Cloud Posse action for straightforward deployments.
+
+### Option 2: Advanced Workflow
+
+The `spacelift-deploy.yml` workflow uses spacectl CLI for more control and flexibility.
+
+### Setting Up GitHub Actions
+
+1. **Create Spacelift API Keys**
+   - Log into Spacelift at [app.spacelift.io](https://app.spacelift.io)
+   - Navigate to Settings → API Keys
+   - Click "Create API Key"
+   - Give it a name (e.g., "GitHub Actions")
+   - Save the **API Key ID** and **API Key Secret**
+
+2. **Add GitHub Secrets**
+   - Go to your GitHub repository
+   - Navigate to Settings → Secrets and variables → Actions
+   - Click "New repository secret"
+   - Add these secrets:
+     - `SPACELIFT_API_KEY_ID`: Your Spacelift API Key ID
+     - `SPACELIFT_API_KEY_SECRET`: Your Spacelift API Key Secret
+     - `SPACELIFT_API_KEY_ENDPOINT` (optional): Your Spacelift endpoint (defaults to `https://YOUR_ORG.app.spacelift.io`)
+
+3. **Update Stack Name**
+   - In both workflow files, update the stack name to match your Spacelift stack name
+   - Default is `spacelift-helloworld-demo`
+
+4. **Choose Your Workflow**
+   - **For simplicity**: Keep `spacelift-simple.yml` and delete `spacelift-deploy.yml`
+   - **For more control**: Keep `spacelift-deploy.yml` and delete `spacelift-simple.yml`
+   - Or keep both and disable one in the GitHub Actions UI
+
+### How It Works
+
+**Automatic Triggers:**
+- Push to `main` branch → Triggers deployment
+- Pull request to `main` → Triggers preview (plan only)
+
+**Manual Triggers:**
+- Go to Actions tab in GitHub
+- Select the workflow
+- Click "Run workflow"
+
+### Benefits of GitHub Actions Integration
+
+- **CI/CD Pipeline**: Run tests, linting, and validation before Spacelift deployment
+- **Custom Logic**: Add approval gates, notifications, or custom scripts
+- **Multi-Stack**: Trigger multiple Spacelift stacks from a single repository
+- **Flexibility**: Combine with other GitHub Actions for a complete pipeline
+
 ## Making Changes
 
 Try modifying the code to see GitOps in action:
@@ -162,3 +223,14 @@ To enhance this demo:
 **Plan errors?**
 - Review the run logs in Spacelift
 - Verify Terraform syntax locally with `terraform validate`
+
+**GitHub Actions failing?**
+- Verify all secrets are correctly set in GitHub repository settings
+- Check that the API key has the correct permissions in Spacelift
+- Ensure the stack name in the workflow matches your Spacelift stack name
+- Review the Actions logs in GitHub for specific error messages
+
+**Spacectl authentication errors?**
+- Double-check `SPACELIFT_API_KEY_ID` and `SPACELIFT_API_KEY_SECRET` values
+- Verify the API key hasn't expired in Spacelift
+- Ensure the `SPACELIFT_API_KEY_ENDPOINT` matches your Spacelift organization URL
